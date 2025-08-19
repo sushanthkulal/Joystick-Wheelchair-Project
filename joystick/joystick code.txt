@@ -1,0 +1,93 @@
+// Joystick Pins
+#define JOY_X A0
+#define JOY_Y A1
+
+// Motor Driver Pins
+#define ENA 9
+#define IN1 4
+#define IN2 5
+#define IN3 6
+#define IN4 7
+#define ENB 10
+
+// Constants
+const int DEADZONE = 170;      // Widened to reduce false movement
+const int MAX_SPEED = 20;     // ~3 RPS (~180 RPM)
+const int TURN_SPEED = 20;    // Same as straight speed
+
+void setup() {
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENB, OUTPUT);
+}
+
+void loop() {
+  int xVal = analogRead(JOY_X);
+  int yVal = analogRead(JOY_Y);
+
+  int x = xVal - 512;
+  int y = yVal - 512;
+
+  // New deadzone logic: only move if well outside center range
+  if (abs(x) < DEADZONE && abs(y) < DEADZONE) {
+    stopMotors();
+  } else if (y < -DEADZONE) {
+    moveForward();
+  } else if (y > DEADZONE) {
+    moveBackward();
+  } else if (x < -DEADZONE) {
+    turnLeft();
+  } else if (x > DEADZONE) {
+    turnRight();
+  } else {
+    stopMotors(); // Catch-all fallback
+  }
+}
+
+void moveForward() {
+  analogWrite(ENA, MAX_SPEED);
+  analogWrite(ENB, MAX_SPEED);
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void moveBackward() {
+  analogWrite(ENA, MAX_SPEED);
+  analogWrite(ENB, MAX_SPEED);
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+void turnLeft() {
+  analogWrite(ENA, TURN_SPEED);
+  analogWrite(ENB, TURN_SPEED);
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void turnRight() {
+  analogWrite(ENA, TURN_SPEED);
+  analogWrite(ENB, TURN_SPEED);
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+void stopMotors() {
+  analogWrite(ENA, 0);
+  analogWrite(ENB, 0);
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
